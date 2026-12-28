@@ -19,11 +19,11 @@ export default function StoryRail() {
       <div className="story-rail-header">
         <div>
           <p className="eyebrow">Stories</p>
-          <h3>Recent updates</h3>
+          <h3 className="text-sm font-semibold m-0">Recent</h3>
         </div>
       </div>
       {stories.map((story) => (
-        <motion.div key={story._id} className="story-pill" whileHover={{ y: -4, scale: 1.03 }} transition={{ duration: 0.18 }}>
+        <motion.div key={story._id} className="story-pill" whileHover={{ y: -3, scale: 1.04 }} transition={{ duration: 0.16 }}>
           <div className="story-ring">
             <AvatarImage src={story.author?.avatar} alt="story author" className="story-avatar" />
           </div>

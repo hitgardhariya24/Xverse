@@ -1,5 +1,7 @@
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect } from 'react';
+import { UploadCloud, X, Send } from 'lucide-react';
 
 export default function CreatePostModal({ open, onClose, onSubmit, form, setForm, mediaFiles = [], mediaPreview, setMediaFiles, setMediaPreview, variant = 'modal' }) {
   useEffect(() => {
@@ -24,13 +26,16 @@ export default function CreatePostModal({ open, onClose, onSubmit, form, setForm
           <p className="eyebrow">Create post</p>
           <h3>Share something new</h3>
         </div>
-        <button className="ghost-btn" type="button" onClick={onClose}>Close</button>
+        <button className="ghost-btn icon-only" type="button" onClick={onClose} aria-label="Close modal">
+          <X size={16} />
+        </button>
       </div>
 
       <form className="composer-form create-post-form" onSubmit={onSubmit}>
         <div className="drop-zone" onDrop={handleDrop} onDragOver={(event) => event.preventDefault()}>
+          <UploadCloud size={26} className="text-[var(--primary)]" />
           <strong>Drag and drop photos or videos here</strong>
-          <p>Or choose files from your device</p>
+          <p className="text-xs text-[var(--muted)] m-0">Or choose files from your device</p>
           <input type="file" multiple accept="image/*,video/*" onChange={(event) => {
             const files = Array.from(event.target.files || []);
             setMediaFiles(files);
@@ -59,12 +64,15 @@ export default function CreatePostModal({ open, onClose, onSubmit, form, setForm
           <input value={form.taggedUsers} onChange={(event) => setForm((current) => ({ ...current, taggedUsers: event.target.value }))} placeholder="Tag users" />
         </div>
         <input value={form.location || ''} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} placeholder="Add location" />
-        <button className="primary-btn auth-submit" type="submit">Share post</button>
+        <button className="primary-btn auth-submit" type="submit">
+          <Send size={16} />
+          <span>Share post</span>
+        </button>
       </form>
     </>
   );
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open ? (
         variant === 'drawer' ? (
@@ -84,10 +92,10 @@ export default function CreatePostModal({ open, onClose, onSubmit, form, setForm
           <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
             <motion.div
               className="modal-card"
-              initial={{ opacity: 0, y: 28, scale: 0.98 }}
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.98 }}
-              transition={{ duration: 0.22 }}
+              exit={{ opacity: 0, y: 16, scale: 0.97 }}
+              transition={{ duration: 0.2 }}
               onClick={(event) => event.stopPropagation()}
             >
               {body}
@@ -95,6 +103,7 @@ export default function CreatePostModal({ open, onClose, onSubmit, form, setForm
           </motion.div>
         )
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

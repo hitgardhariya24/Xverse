@@ -1,4 +1,5 @@
-﻿import { AnimatePresence, motion } from "framer-motion";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
@@ -66,7 +67,7 @@ export default function SuggestionsPanel({
     }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
@@ -145,6 +146,7 @@ export default function SuggestionsPanel({
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

@@ -131,11 +131,14 @@ export default function SettingsPanel({ mode = 'drawer', open = true, onClose })
                       whileHover={{ x: 4 }}
                       transition={{ duration: 0.16 }}
                     >
-                      <span className="settings-item-label">{item.label}</span>
+                      <span className="settings-item-label inline-flex items-center gap-2.5">
+                        {item.icon ? <item.icon size={16} className="text-[var(--primary)]" /> : null}
+                        {item.label}
+                      </span>
                       {item.type === 'toggle' ? (
                         <motion.div
                           className={`settings-toggle ${item.value ? 'active' : ''}`}
-                          animate={{ backgroundColor: item.value ? '#1d9bf0' : '#334155' }}
+                          animate={{ backgroundColor: item.value ? '#8b5cf6' : '#64748b' }}
                           transition={{ duration: 0.2 }}
                         >
                           <motion.span
@@ -145,7 +148,7 @@ export default function SettingsPanel({ mode = 'drawer', open = true, onClose })
                           />
                         </motion.div>
                       ) : item.type === 'link' ? (
-                        <ChevronRight size={16} className="text-slate-500" />
+                        <ChevronRight size={16} className="text-[var(--muted)]" />
                       ) : null}
                     </motion.button>
                   );
@@ -190,8 +193,9 @@ export default function SettingsPanel({ mode = 'drawer', open = true, onClose })
           type="button"
           className="settings-logout-btn"
           onClick={handleLogout}
-          whileHover={{ backgroundColor: '#dc2626' }}
-          transition={{ duration: 0.2 }}
+          whileHover={{ scale: 1.01, backgroundColor: '#e11d48', color: '#ffffff' }}
+          whileTap={{ scale: 0.98 }}
+          transition={{ duration: 0.18 }}
         >
           <LogOut size={16} />
           <span>Logout</span>

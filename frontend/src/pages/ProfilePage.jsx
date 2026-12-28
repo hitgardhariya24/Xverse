@@ -10,7 +10,7 @@ import { emitFollowSync } from '../utils/followSync';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../hooks/useSocket';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Lock, Repeat2, Camera, X } from 'lucide-react';
+import { Lock, Repeat2, Camera, X, Plus, Edit3, MapPin, Link2, BadgeCheck, Tag } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function ProfilePage() {
@@ -19,6 +19,8 @@ export default function ProfilePage() {
   const socket = useSocket();
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
+  const [taggedPosts, setTaggedPosts] = useState([]);
+  const [taggedLoading, setTaggedLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('posts');
@@ -217,29 +219,86 @@ export default function ProfilePage() {
     toast.success('Post published');
   };
 
+  useEffect(() => {
+    if (activeTab !== 'tagged' || !accessState.canViewPosts || !profile?._id) return undefined;
+
+    let ignore = false;
+    const loadTagged = async () => {
+      setTaggedLoading(true);
+      try {
+        const { data } = await api.get('/feed/home', { params: { page: 1, limit: 50 } });
+        if (ignore) return;
+        const allFeedPosts = data.posts || [];
+        const matched = allFeedPosts.filter((post) => {
+          const isTagged = (post.taggedUsers || []).some(
+            (tagged) =>
+              (typeof tagged === 'string' && (tagged === profile._id || tagged === profile.username)) ||
+              tagged?._id === profile._id ||
+              tagged?.username?.toLowerCase() === profile.username?.toLowerCase()
+          );
+          return isTagged && Boolean(post.media?.length);
+        });
+        setTaggedPosts(matched);
+      } catch (_error) {
+        if (!ignore) setTaggedPosts([]);
+      } finally {
+        if (!ignore) setTaggedLoading(false);
+      }
+    };
+
+    loadTagged();
+    return () => {
+      ignore = true;
+    };
+  }, [activeTab, accessState.canViewPosts, profile?._id, profile?.username]);
+
   if (loading) return <Skeleton lines={5} />;
 
   const isOwnProfile = user?.username === username;
   const requestStatus = profile?.profileVisibility === 'private' && !isOwnProfile;
   const visiblePosts = accessState.canViewPosts
-    ? activeTab === 'media'
-      ? posts.filter((post) => post.media?.length)
+    ? activeTab === 'tagged'
+      ? taggedPosts
       : activeTab === 'reposts'
         ? posts.filter((post) => (post.sharesCount || 0) > 0)
-      : activeTab === 'replies'
-        ? []
         : posts
     : [];
 
   return (
     <div className="page-stack profile-page-shell">
       <section className="profile-hero glass-card">
-        <AvatarImage src={profile.avatar} alt="profile" className="profile-avatar" />
+        <div className="profile-avatar-ring">
+          <AvatarImage src={profile.avatar} alt="profile" className="profile-avatar" />
+        </div>
         <div className="profile-meta">
-          <p className="eyebrow">Profile</p>
-          <h2>{profile.name || profile.username}</h2>
+          <div className="flex items-center gap-2 flex-wrap">
+            <p className="eyebrow m-0">Profile</p>
+            {profile?.profileVisibility === 'private' ? (
+              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-[var(--glass-02)] border border-[var(--border)] text-[var(--muted)]">
+                <Lock size={11} /> Private
+              </span>
+            ) : null}
+          </div>
+          <h2 className="flex items-center gap-1.5">
+            <span>{profile.name || profile.username}</span>
+            {profile.verified || profile.isVerified ? <BadgeCheck size={18} className="verified-icon" /> : null}
+          </h2>
           <p>@{profile.username}</p>
           <p className="profile-bio">{profile.bio || 'No bio yet.'}</p>
+          {(profile.location || profile.website) ? (
+            <div className="profile-extra-meta">
+              {profile.location ? (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={13} /> {profile.location}
+                </span>
+              ) : null}
+              {profile.website ? (
+                <a href={profile.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">
+                  <Link2 size={13} /> {profile.website.replace(/^https?:\/\//, '')}
+                </a>
+              ) : null}
+            </div>
+          ) : null}
           <div className="stats-row profile-stats">
             <span>
               <button type="button" className="link-like" onClick={async () => { setFollowersOpen(true); setSearchQuery(''); }}>
@@ -257,8 +316,14 @@ export default function ProfilePage() {
         <div className="profile-actions">
           {isOwnProfile ? (
             <>
-              <button className="primary-btn" onClick={() => setCreateOpen(true)}>Add post</button>
-              <button className="ghost-btn" onClick={() => setEditing((current) => !current)}>{editing ? 'Close editor' : 'Edit profile'}</button>
+              <button className="primary-btn" onClick={() => setCreateOpen(true)}>
+                <Plus size={16} />
+                <span>Add post</span>
+              </button>
+              <button className="ghost-btn" onClick={() => setEditing((current) => !current)}>
+                <Edit3 size={15} />
+                <span>{editing ? 'Close editor' : 'Edit profile'}</span>
+              </button>
             </>
           ) : requestStatus ? (
             <button className="primary-btn" onClick={follow} disabled={accessState.hasPendingRequest}>
@@ -406,17 +471,25 @@ export default function ProfilePage() {
 
       <div className="profile-tabs glass-card">
         <button type="button" className={activeTab === 'posts' ? 'switch-pill active' : 'switch-pill'} onClick={() => setActiveTab('posts')}>Posts</button>
-        <button type="button" className={activeTab === 'media' ? 'switch-pill active' : 'switch-pill'} onClick={() => setActiveTab('media')}>Media</button>
+        <button type="button" className={activeTab === 'tagged' ? 'switch-pill active' : 'switch-pill'} onClick={() => setActiveTab('tagged')}>
+          <Tag size={15} />
+          Tagged
+        </button>
         <button type="button" className={activeTab === 'reposts' ? 'switch-pill active' : 'switch-pill'} onClick={() => setActiveTab('reposts')}>
           <Repeat2 size={15} />
           Reposts
         </button>
-        <button type="button" className={activeTab === 'replies' ? 'switch-pill active' : 'switch-pill'} onClick={() => setActiveTab('replies')}>Replies</button>
       </div>
 
       <div className="profile-feed-grid">
         {accessState.canViewPosts ? (
-          visiblePosts.length ? visiblePosts.map((post) => <PostCard key={post._id} post={post} showRepostBadge />) : <p className="muted center-text">No {activeTab} to show yet.</p>
+          activeTab === 'tagged' && taggedLoading ? (
+            <Skeleton lines={4} />
+          ) : visiblePosts.length ? (
+            visiblePosts.map((post) => <PostCard key={post._id} post={post} showRepostBadge />)
+          ) : (
+            <p className="muted center-text">No {activeTab} to show yet.</p>
+          )
         ) : (
           <div className="private-profile-locked glass-card" role="status" aria-live="polite">
             <div className="private-lock-icon" aria-hidden>

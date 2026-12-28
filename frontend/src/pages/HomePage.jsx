@@ -172,7 +172,12 @@ export default function HomePage() {
       <div className="feed-toolbar glass-card">
         <div className="tab-row tab-pills x-tabs">
           {tabs.map((item) => (
-            <button key={item.key} className={tab === item.key ? 'switch-pill active' : 'switch-pill'} onClick={() => setTab(item.key)}>
+            <button
+              key={item.key}
+              className={tab === item.key ? 'switch-pill active' : 'switch-pill'}
+              onClick={() => setTab(item.key)}
+              type="button"
+            >
               {item.label}
             </button>
           ))}

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState, useMemo } from 'react';
-import { Search } from 'lucide-react';
+import { motion } from 'framer-motion';
 import api from '../services/api';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -146,13 +146,14 @@ export default function RightRail() {
                     <p>@{item.username}</p>
                   </div>
                 </Link>
-                <button 
-                  className={isFollowing ? "rail-follow following" : "rail-follow"} 
-                  type="button" 
+                <motion.button
+                  whileTap={{ scale: 0.94 }}
+                  className={isFollowing ? "rail-follow following" : "rail-follow"}
+                  type="button"
                   onClick={() => isFollowing ? unfollowSuggestion(item) : followSuggestion(item)}
                 >
                   {isFollowing ? 'Following' : 'Follow'}
-                </button>
+                </motion.button>
               </div>
             );
           })}

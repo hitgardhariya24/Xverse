@@ -201,82 +201,94 @@ export default function ExplorePage() {
       </motion.div>
 
       {searchQuery ? (
-        <motion.div className="w-full mb-8" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
-          <div className="w-full bg-gradient-to-br from-slate-800/40 via-slate-850/40 to-slate-900/40 backdrop-blur-sm rounded-2xl border border-slate-700/30 overflow-hidden shadow-xl">
-            <div className="p-6 border-b border-slate-700/20 flex items-center justify-between">
+        <motion.div className="w-full" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
+          <div className="w-full glass-card rounded-[22px] overflow-hidden">
+            <div className="p-5 border-b border-[var(--border)] flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Live results</p>
-                <h3 className="text-lg font-semibold text-slate-100">Matching creators and content</h3>
+                <p className="eyebrow">Live results</p>
+                <h3 className="text-lg font-semibold m-0">Matching creators and content</h3>
               </div>
-              <motion.button 
-                type="button" 
-                className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-700/40 rounded-lg transition-all"
+              <motion.button
+                type="button"
+                className="ghost-btn"
                 onClick={() => navigate('/search')}
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.03 }}
               >
                 Open full search
               </motion.button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-1 p-6">
-              <div className="md:col-span-1">
-                <div className="flex items-center justify-between mb-4 px-4">
-                  <h4 className="text-sm font-semibold text-slate-200">Profiles</h4>
-                  <span className="text-xs text-slate-500">{searchLoading ? 'Searching...' : `${exploreUsers.length} matched`}</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-5">
+              <div>
+                <div className="flex items-center justify-between mb-3 px-2">
+                  <h4 className="text-sm font-semibold m-0">Profiles</h4>
+                  <span className="text-xs text-[var(--muted)]">{searchLoading ? 'Searching...' : `${exploreUsers.length} matched`}</span>
                 </div>
-                <div className="explore-user-list space-y-2">
+                <div className="space-y-2">
                   {exploreUsers.length ? (
                     exploreUsers.map((result) => (
-                      <Link key={result._id} to={`/profile/${result.username}`} className="explore-user-row group px-4 py-3 rounded-lg hover:bg-slate-700/30 transition-colors flex items-center gap-3 cursor-pointer">
-                        <AvatarImage src={result.avatar} alt={result.username} className="avatar avatar-sm w-10 h-10 rounded-full" />
+                      <Link
+                        key={result._id}
+                        to={`/profile/${result.username}`}
+                        className="group px-3 py-2.5 rounded-2xl hover:bg-[var(--glass-02)] transition-colors flex items-center gap-3"
+                      >
+                        <AvatarImage src={result.avatar} alt={result.username} className="avatar avatar-sm" />
                         <div className="flex-1 min-w-0">
-                          <strong className="text-sm text-slate-100 block truncate">{result.name}</strong>
-                          <p className="text-xs text-slate-500">@{result.username}</p>
+                          <strong className="text-sm block truncate">{result.name}</strong>
+                          <p className="text-xs text-[var(--muted)] m-0 truncate">@{result.username}</p>
                         </div>
-                        <ChevronRight size={16} className="text-slate-500 group-hover:text-slate-300 transition-colors flex-shrink-0" />
+                        <ChevronRight size={16} className="text-[var(--muted)] group-hover:text-[var(--text)] transition-colors shrink-0" />
                       </Link>
                     ))
                   ) : (
-                    <p className="text-sm text-slate-500 px-4 py-2">No profile matches yet.</p>
+                    <p className="text-sm text-[var(--muted)] px-2 py-2 m-0">No profile matches yet.</p>
                   )}
                 </div>
               </div>
 
-              <div className="md:col-span-1">
-                <div className="flex items-center justify-between mb-4 px-4">
-                  <h4 className="text-sm font-semibold text-slate-200">Hashtags</h4>
-                  <span className="text-xs text-slate-500">{searchState.hashtags.length}</span>
+              <div>
+                <div className="flex items-center justify-between mb-3 px-2">
+                  <h4 className="text-sm font-semibold m-0">Hashtags</h4>
+                  <span className="text-xs text-[var(--muted)]">{searchState.hashtags.length}</span>
                 </div>
-                <div className="chips-row space-y-2 px-4">
-                  {searchState.hashtags.length ? searchState.hashtags.map((tag) => (
-                    <span key={tag} className="chip inline-block bg-slate-700/40 hover:bg-slate-700/60 text-slate-300 text-xs px-3 py-1.5 rounded-full border border-slate-600/30 transition-all cursor-pointer">
-                      #{tag}
-                    </span>
-                  )) : <p className="text-sm text-slate-500">No tags yet.</p>}
+                <div className="chips-row px-2">
+                  {searchState.hashtags.length ? (
+                    searchState.hashtags.map((tag) => (
+                      <span key={tag} className="chip">
+                        #{tag}
+                      </span>
+                    ))
+                  ) : (
+                    <p className="text-sm text-[var(--muted)] m-0">No tags yet.</p>
+                  )}
                 </div>
               </div>
 
-              <div className="md:col-span-1">
-                <div className="flex items-center justify-between mb-4 px-4">
-                  <h4 className="text-sm font-semibold text-slate-200">Posts</h4>
-                  <span className="text-xs text-slate-500">{explorePosts.length}</span>
+              <div>
+                <div className="flex items-center justify-between mb-3 px-2">
+                  <h4 className="text-sm font-semibold m-0">Posts</h4>
+                  <span className="text-xs text-[var(--muted)]">{explorePosts.length}</span>
                 </div>
-                <div className="explore-post-preview-list space-y-2">
-                  {explorePosts.length ? explorePosts.slice(0, 4).map((post) => (
-                    <motion.button 
-                      key={post._id} 
-                      type="button" 
-                      className="explore-post-preview w-full group px-4 py-3 rounded-lg hover:bg-slate-700/30 transition-all flex items-center gap-3 cursor-pointer"
-                      onClick={() => openPostViewer(post)}
-                      whileHover={{ x: 4 }}
-                    >
-                      <img src={getMediaPreview(post)} alt="post preview" className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
-                      <div className="flex-1 min-w-0 text-left">
-                        <strong className="text-sm text-slate-100 block truncate">{post.author?.username}</strong>
-                        <p className="text-xs text-slate-500 truncate">{post.text?.slice(0, 72) || 'Trending post'}</p>
-                      </div>
-                    </motion.button>
-                  )) : <p className="text-sm text-slate-500 px-4 py-2">No matching posts.</p>}
+                <div className="space-y-2">
+                  {explorePosts.length ? (
+                    explorePosts.slice(0, 4).map((post) => (
+                      <motion.button
+                        key={post._id}
+                        type="button"
+                        className="w-full group px-3 py-2.5 rounded-2xl hover:bg-[var(--glass-02)] transition-all flex items-center gap-3 text-left"
+                        onClick={() => openPostViewer(post)}
+                        whileHover={{ x: 3 }}
+                      >
+                        <img src={getMediaPreview(post)} alt="post preview" className="w-10 h-10 rounded-xl object-cover shrink-0 border border-[var(--border)]" />
+                        <div className="flex-1 min-w-0">
+                          <strong className="text-sm block truncate">{post.author?.username}</strong>
+                          <p className="text-xs text-[var(--muted)] truncate m-0">{post.text?.slice(0, 72) || 'Trending post'}</p>
+                        </div>
+                      </motion.button>
+                    ))
+                  ) : (
+                    <p className="text-sm text-[var(--muted)] px-2 py-2 m-0">No matching posts.</p>
+                  )}
                 </div>
               </div>
             </div>

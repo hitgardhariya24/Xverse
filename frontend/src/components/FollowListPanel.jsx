@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
@@ -30,7 +31,7 @@ export default function FollowListPanel({
     });
   }, [items, searchValue]);
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open ? (
         <>
@@ -76,25 +77,30 @@ export default function FollowListPanel({
                 </div>
               ) : filtered.length ? (
                 filtered.map((item) => (
-                  <div key={item._id} className="follow-panel-row">
+                  <motion.div
+                    key={item._id}
+                    className="follow-panel-row"
+                    whileHover={{ x: 2 }}
+                    transition={{ duration: 0.14 }}
+                  >
                     <Link className="follow-panel-user" to={`/profile/${item.username}`} onClick={onClose}>
                       <AvatarImage src={item.avatar} alt={item.username} className="avatar avatar-sm" />
-                      <div>
-                        <strong>{item.name || item.username}</strong>
-                        <p>@{item.username}</p>
+                      <div className="min-w-0">
+                        <strong className="block text-sm truncate">{item.name || item.username}</strong>
+                        <p className="truncate">@{item.username}</p>
                       </div>
                     </Link>
                     {actionLabel && onAction ? (
                       <button
                         type="button"
-                        className="follow-panel-action"
+                        className="follow-panel-action hover:bg-[var(--glass-03)] transition-colors"
                         onClick={() => onAction(item)}
                         disabled={actionItemId === item._id}
                       >
                         {actionItemId === item._id ? 'Please wait' : actionLabel}
                       </button>
                     ) : null}
-                  </div>
+                  </motion.div>
                 ))
               ) : (
                 <div className="follow-panel-empty">
@@ -106,6 +112,7 @@ export default function FollowListPanel({
           </motion.aside>
         </>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

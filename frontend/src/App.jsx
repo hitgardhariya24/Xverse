@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Layout from './components/Layout';
 import AuthPage from './pages/AuthPage';
 import HomePage from './pages/HomePage';
@@ -15,7 +16,27 @@ import { useAuth } from './context/AuthContext';
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
-  if (loading) return <div className="loading-screen">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <motion.div
+          className="flex flex-col items-center gap-3"
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.25 }}
+        >
+          <motion.div
+            className="brand-mark brand-mark-large"
+            animate={{ scale: [1, 1.06, 1] }}
+            transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
+          >
+            X
+          </motion.div>
+          <span className="text-sm font-medium text-[var(--muted)]">Loading Xverse...</span>
+        </motion.div>
+      </div>
+    );
+  }
   if (!isAuthenticated) return <Navigate to="/auth" replace />;
   return children;
 };

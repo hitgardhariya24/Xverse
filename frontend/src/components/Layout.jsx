@@ -1,5 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Sidebar from './Sidebar';
+import BottomNav from './BottomNav';
 import RightRail from './RightRail';
 import NotificationPanel from './NotificationPanel';
 import SettingsPanel from './SettingsPanel';
@@ -19,7 +21,7 @@ const Shell = () => {
       ? 'app-body app-body-messages'
       : isProfilePage
         ? 'app-body app-body-profile'
-      : 'app-body';
+        : 'app-body';
 
   return (
     <div className="app-shell">
@@ -27,13 +29,21 @@ const Shell = () => {
         <Sidebar
           unreadCount={notifications.unreadCount}
           onOpenNotifications={notifications.openDrawer}
-          className={isExplorePage ? 'mt-4 sm:mt-5 lg:mt-6' : ''}
         />
         <main className="app-main">
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
         {!isExplorePage && !isMessagesPage && !isProfilePage ? <RightRail /> : null}
       </div>
+
+      <BottomNav unreadCount={notifications.unreadCount} />
 
       <NotificationPanel
         mode="drawer"

@@ -1,6 +1,24 @@
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bookmark, Heart, MessageCircle, Repeat2, Share, BadgeCheck, Trash2, Link2, Users, X, Send, Volume2, VolumeX } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Bookmark,
+  Heart,
+  MessageCircle,
+  Repeat2,
+  Share,
+  BadgeCheck,
+  Trash2,
+  Link2,
+  Users,
+  X,
+  Send,
+  Volume2,
+  VolumeX,
+  MoreHorizontal,
+  MapPin,
+} from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -354,60 +372,83 @@ export default function PostCard({ post, onChanged, initialSaved = false, showRe
 
   return (
     <>
-      <motion.article className="post-card glass-card" whileHover={{ y: -3 }} transition={{ duration: 0.18 }}>
+      <motion.article
+        className="post-card glass-card"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        whileHover={{ y: -2 }}
+        transition={{ duration: 0.2 }}
+      >
         <div className="post-head">
-          {post.author?.avatar ? (
-            <AvatarImage src={resolveAvatar(post.author)} alt="author" className="avatar" />
-          ) : (
-            <div className="avatar avatar-fallback">{authorInitial}</div>
-          )}
-          <div className="post-meta">
-            <strong>
-              {post.author?.name}
-              {verified ? <BadgeCheck size={16} className="verified-icon" /> : null}
-            </strong>
-            <p>@{post.author?.username} · {new Date(post.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</p>
-          </div>
+          <Link to={`/profile/${post.author?.username || ''}`} className="flex items-center gap-3 min-w-0 flex-1">
+            {post.author?.avatar ? (
+              <AvatarImage src={resolveAvatar(post.author)} alt="author" className="avatar" />
+            ) : (
+              <div className="avatar avatar-fallback">{authorInitial}</div>
+            )}
+            <div className="post-meta">
+              <strong>
+                {post.author?.name}
+                {verified ? <BadgeCheck size={16} className="verified-icon" /> : null}
+              </strong>
+              <p>@{post.author?.username} · {new Date(post.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</p>
+            </div>
+          </Link>
+
           {showRepostBadge && repostCount > 0 ? (
             <span className="post-repost-pill" title={`${repostCount} repost${repostCount === 1 ? '' : 's'}`}>
               <Repeat2 size={14} />
               <span>{repostCount}</span>
             </span>
           ) : null}
-          <button className="icon-btn" type="button" aria-label="More actions" onClick={handleMoreActions}>⋯</button>
 
-          {menuOpen ? (
-            <div ref={menuRef} className="post-menu">
-              <button type="button" className="post-menu-item" onClick={sharePost}>
-                <Users size={15} />
-                Share to friend
-              </button>
-              <button type="button" className="post-menu-item" onClick={copyPostLink}>
-                <Link2 size={15} />
-                Copy link
-              </button>
-              {isOwnPost ? (
-                <button type="button" className="post-menu-item danger" onClick={deletePost} disabled={deleting}>
-                  <Trash2 size={15} />
-                  {deleting ? 'Deleting...' : 'Delete post'}
+          <button className="icon-btn" type="button" aria-label="More actions" onClick={handleMoreActions}>
+            <MoreHorizontal size={18} />
+          </button>
+
+          <AnimatePresence>
+            {menuOpen ? (
+              <motion.div
+                ref={menuRef}
+                className="post-menu"
+                initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                transition={{ duration: 0.14 }}
+              >
+                <button type="button" className="post-menu-item" onClick={sharePost}>
+                  <Users size={15} />
+                  Share to friend
                 </button>
-              ) : null}
-            </div>
-          ) : null}
+                <button type="button" className="post-menu-item" onClick={copyPostLink}>
+                  <Link2 size={15} />
+                  Copy link
+                </button>
+                {isOwnPost ? (
+                  <button type="button" className="post-menu-item danger" onClick={deletePost} disabled={deleting}>
+                    <Trash2 size={15} />
+                    {deleting ? 'Deleting...' : 'Delete post'}
+                  </button>
+                ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </div>
 
-        {post.location ? <p className="post-location">📍 {post.location}</p> : null}
+        {post.location ? (
+          <p className="post-location">
+            <MapPin size={13} />
+            <span>{post.location}</span>
+          </p>
+        ) : null}
 
-        <p className="post-text">{post.text}</p>
+        {post.text ? <p className="post-text">{post.text}</p> : null}
 
         {post.media?.length ? (
           <div className={`media-grid media-count-${Math.min(post.media.length, 4)}`}>
             {post.media.map((item) => {
               const isValid = isValidMediaUrl(item.url);
-
-              if (!isValid) {
-                return null;
-              }
+              if (!isValid) return null;
 
               return item.type === 'video' ? (
                 renderVideoMedia(item)
@@ -427,144 +468,205 @@ export default function PostCard({ post, onChanged, initialSaved = false, showRe
           </div>
         ) : null}
 
-        {post.hashtags?.length ? <p className="post-text" style={{ marginTop: '8px', color: 'var(--muted)' }}>{post.hashtags.map((tag) => `#${tag}`).join(' ')}</p> : null}
+        {post.hashtags?.length ? (
+          <p className="text-sm text-[var(--primary)] font-medium m-0">
+            {post.hashtags.map((tag) => `#${tag}`).join(' ')}
+          </p>
+        ) : null}
 
         <div className="post-actions">
-          <button className={liked ? 'action-pill active' : 'action-pill'} onClick={toggleLike} type="button" aria-label="Like post">
-            <Heart size={17} />
-            <span>{likesCount}</span>
-          </button>
-          <button className="action-pill" type="button" aria-label="Comment on post" onClick={openComments}>
-            <MessageCircle size={17} />
-            <span>{commentsCount}</span>
-          </button>
-          <button className="action-pill" type="button" aria-label="Repost" onClick={repostPost} disabled={reposting}>
-            <Repeat2 size={17} />
-            <span>{reposting ? 'Posting...' : 'Repost'}</span>
-          </button>
-          <button className="action-pill" type="button" aria-label="Share post" onClick={sharePost}>
-            <Share size={17} />
-            <span>Share</span>
-          </button>
-          <button className={saved ? 'action-pill active' : 'action-pill'} type="button" aria-label="Save post" onClick={toggleSave} disabled={savingPost}>
-            <Bookmark size={17} />
-          </button>
+          <div className="post-actions-left">
+            <motion.button
+              className={liked ? 'action-pill liked' : 'action-pill'}
+              onClick={toggleLike}
+              type="button"
+              aria-label="Like post"
+              whileTap={{ scale: 0.88 }}
+            >
+              <motion.span
+                key={liked ? 'liked' : 'unliked'}
+                initial={{ scale: 0.75 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+                className="inline-flex"
+              >
+                <Heart size={18} fill={liked ? 'currentColor' : 'none'} />
+              </motion.span>
+              <span>{likesCount}</span>
+            </motion.button>
+
+            <motion.button
+              className="action-pill"
+              type="button"
+              aria-label="Comment on post"
+              onClick={openComments}
+              whileTap={{ scale: 0.92 }}
+            >
+              <MessageCircle size={18} />
+              <span>{commentsCount}</span>
+            </motion.button>
+
+            <motion.button
+              className="action-pill"
+              type="button"
+              aria-label="Repost"
+              onClick={repostPost}
+              disabled={reposting}
+              whileTap={{ scale: 0.92 }}
+            >
+              <Repeat2 size={18} />
+              <span>{reposting ? 'Posting...' : 'Repost'}</span>
+            </motion.button>
+
+            <motion.button
+              className="action-pill"
+              type="button"
+              aria-label="Share post"
+              onClick={sharePost}
+              whileTap={{ scale: 0.92 }}
+            >
+              <Share size={17} />
+              <span>Share</span>
+            </motion.button>
+          </div>
+
+          <motion.button
+            className={saved ? 'action-pill saved' : 'action-pill'}
+            type="button"
+            aria-label="Save post"
+            onClick={toggleSave}
+            disabled={savingPost}
+            whileTap={{ scale: 0.85 }}
+          >
+            <motion.span
+              key={saved ? 'saved' : 'unsaved'}
+              initial={{ scale: 0.78 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+              className="inline-flex"
+            >
+              <Bookmark size={18} fill={saved ? 'currentColor' : 'none'} />
+            </motion.span>
+          </motion.button>
         </div>
       </motion.article>
 
-      <AnimatePresence>
-        {commentsOpen ? (
-          <motion.div className="post-comments-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeComments}>
-            <motion.aside
-              className="post-comments-drawer glass-card"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 280, damping: 34 }}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="post-comments-head">
-                <div>
-                  <p className="eyebrow">Conversation</p>
-                  <h3>Comments</h3>
-                  <p>{commentsCount} comment{commentsCount === 1 ? '' : 's'}</p>
+      {createPortal(
+        <AnimatePresence>
+          {commentsOpen ? (
+            <motion.div className="post-comments-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeComments}>
+              <motion.aside
+                className="post-comments-drawer glass-card"
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', stiffness: 280, damping: 34 }}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="post-comments-head">
+                  <div>
+                    <p className="eyebrow">Conversation</p>
+                    <h3>Comments</h3>
+                    <p>{commentsCount} comment{commentsCount === 1 ? '' : 's'}</p>
+                  </div>
+                  <button type="button" className="ghost-btn icon-only" onClick={closeComments} aria-label="Close comments panel">
+                    <X size={16} />
+                  </button>
                 </div>
-                <button type="button" className="ghost-btn icon-only" onClick={closeComments} aria-label="Close comments panel">
-                  <X size={16} />
-                </button>
-              </div>
 
-              <div className="post-comments-list">
-                {commentsLoading ? (
-                  <div className="notification-empty">
-                    <p>Loading comments...</p>
-                  </div>
-                ) : comments.length ? (
-                  comments.map((item) => renderComment(item))
-                ) : (
-                  <div className="notification-empty">
-                    <strong>No comments yet</strong>
-                    <p>Be the first to start the conversation.</p>
-                  </div>
-                )}
-              </div>
-
-              <form className="post-comments-composer" onSubmit={submitComment}>
-                <AvatarImage src={user?.avatar} alt="me" className="avatar avatar-sm" />
-                <textarea
-                  rows={3}
-                  value={commentText}
-                  onChange={(event) => setCommentText(event.target.value)}
-                  placeholder="Write a comment..."
-                />
-                <button className="primary-btn post-comments-submit" type="submit" disabled={commentSubmitting || !commentText.trim()}>
-                  <Send size={15} />
-                  {commentSubmitting ? 'Posting...' : 'Post'}
-                </button>
-              </form>
-            </motion.aside>
-          </motion.div>
-        ) : null}
-
-        {shareOpen ? (
-          <motion.div className="share-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShareOpen(false)}>
-            <motion.div
-              className="share-modal glass-card"
-              initial={{ opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="share-modal-head">
-                <div>
-                  <p className="eyebrow">Share post</p>
-                  <h3>Send this to a friend</h3>
+                <div className="post-comments-list">
+                  {commentsLoading ? (
+                    <div className="notification-empty">
+                      <p>Loading comments...</p>
+                    </div>
+                  ) : comments.length ? (
+                    comments.map((item) => renderComment(item))
+                  ) : (
+                    <div className="notification-empty">
+                      <strong>No comments yet</strong>
+                      <p>Be the first to start the conversation.</p>
+                    </div>
+                  )}
                 </div>
-                <button type="button" className="ghost-btn icon-only" onClick={() => setShareOpen(false)} aria-label="Close share modal">
-                  <X size={14} />
-                </button>
-              </div>
 
-              <div className="share-tabs">
-                <button type="button" className={shareTab === 'following' ? 'switch-pill active' : 'switch-pill'} onClick={() => setShareTab('following')}>
-                  Following
-                </button>
-                <button type="button" className={shareTab === 'followers' ? 'switch-pill active' : 'switch-pill'} onClick={() => setShareTab('followers')}>
-                  Followers
-                </button>
-              </div>
-
-              <button type="button" className="ghost-btn full" onClick={copyPostLink}>
-                <Link2 size={15} />
-                Copy post link
-              </button>
-
-              <div className="share-list">
-                {shareLoading ? (
-                  <p className="muted">Loading people...</p>
-                ) : shareList.length ? (
-                  shareList.map((person) => (
-                    <button key={person._id} type="button" className="share-user-row" onClick={() => sendPostToUser(person)}>
-                      <AvatarImage src={resolveAvatar(person)} alt={person.username} className="avatar avatar-sm" />
-                      <div>
-                        <strong>{person.name}</strong>
-                        <p>@{person.username}</p>
-                      </div>
-                      <span className="rail-follow">Send</span>
-                    </button>
-                  ))
-                ) : (
-                  <div className="notification-empty">
-                    <strong>No people to share with</strong>
-                    <p>Follow or add people to send this post.</p>
-                  </div>
-                )}
-              </div>
+                <form className="post-comments-composer" onSubmit={submitComment}>
+                  <AvatarImage src={user?.avatar} alt="me" className="avatar avatar-sm" />
+                  <textarea
+                    rows={2}
+                    value={commentText}
+                    onChange={(event) => setCommentText(event.target.value)}
+                    placeholder="Write a comment..."
+                  />
+                  <button className="primary-btn post-comments-submit" type="submit" disabled={commentSubmitting || !commentText.trim()}>
+                    <Send size={15} />
+                    {commentSubmitting ? 'Posting...' : 'Post'}
+                  </button>
+                </form>
+              </motion.aside>
             </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+          ) : null}
+
+          {shareOpen ? (
+            <motion.div className="share-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShareOpen(false)}>
+              <motion.div
+                className="share-modal glass-card"
+                initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="share-modal-head">
+                  <div>
+                    <p className="eyebrow">Share post</p>
+                    <h3>Send this to a friend</h3>
+                  </div>
+                  <button type="button" className="ghost-btn icon-only" onClick={() => setShareOpen(false)} aria-label="Close share modal">
+                    <X size={14} />
+                  </button>
+                </div>
+
+                <div className="share-tabs">
+                  <button type="button" className={shareTab === 'following' ? 'switch-pill active' : 'switch-pill'} onClick={() => setShareTab('following')}>
+                    Following
+                  </button>
+                  <button type="button" className={shareTab === 'followers' ? 'switch-pill active' : 'switch-pill'} onClick={() => setShareTab('followers')}>
+                    Followers
+                  </button>
+                </div>
+
+                <button type="button" className="ghost-btn full" onClick={copyPostLink}>
+                  <Link2 size={15} />
+                  Copy post link
+                </button>
+
+                <div className="share-list">
+                  {shareLoading ? (
+                    <p className="muted text-center py-4">Loading people...</p>
+                  ) : shareList.length ? (
+                    shareList.map((person) => (
+                      <button key={person._id} type="button" className="share-user-row" onClick={() => sendPostToUser(person)}>
+                        <AvatarImage src={resolveAvatar(person)} alt={person.username} className="avatar avatar-sm" />
+                        <div>
+                          <strong>{person.name}</strong>
+                          <p>@{person.username}</p>
+                        </div>
+                        <span className="rail-follow">Send</span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="notification-empty">
+                      <strong>No people to share with</strong>
+                      <p>Follow or add people to send this post.</p>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 }
