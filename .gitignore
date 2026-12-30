@@ -7,4 +7,3 @@ coverage
 uploads
 .DS_Store
 .vscode/*.code-workspace
-backup/
