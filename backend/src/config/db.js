@@ -1,15 +1,16 @@
 const mongoose = require('mongoose');
-const dns = require("node:dns");
+const dns = require('node:dns');
 
-if (process.env.NODE_ENV !== "production") {
-  dns.setServers(["8.8.8.8", "8.8.4.4"]);
-}
+const DEFAULT_LOCAL_MONGODB_URI = 'mongodb://127.0.0.1:27017/xverse';
+
 const connectDB = async () => {
-  if (!process.env.MONGODB_URI) {
-    throw new Error('MONGODB_URI is required');
+  const mongoUri = process.env.MONGODB_URI || DEFAULT_LOCAL_MONGODB_URI;
+
+  if (process.env.NODE_ENV !== 'production' && mongoUri.startsWith('mongodb+srv://')) {
+    dns.setServers(['8.8.8.8', '8.8.4.4']);
   }
 
-  await mongoose.connect(process.env.MONGODB_URI);
+  await mongoose.connect(mongoUri);
   console.log('MongoDB connected');
 };
 
